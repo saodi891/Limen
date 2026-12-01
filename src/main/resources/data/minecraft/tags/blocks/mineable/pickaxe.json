@@ -3,6 +3,9 @@
   "values": [
     "limen:artisan_box",
     "limen:table_saw",
-    "limen:autonomous_spider_remains"
+    "limen:autonomous_spider_remains",
+    "limen:three_stage_piston",
+    "limen:three_stage_piston_head",
+    "limen:three_stage_piston_arm"
   ]
 }

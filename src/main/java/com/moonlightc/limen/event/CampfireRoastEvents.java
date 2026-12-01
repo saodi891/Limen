@@ -19,7 +19,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,11 +40,13 @@ import net.minecraftforge.registries.ForgeRegistries;
  * vanilla block, and vanilla {@code CampfireBlock.use} would claim the click first for any held stack
  * that has a {@code campfire_cooking} recipe. {@code RightClickBlock} fires ahead of {@code use}.
  *
- * <p>Each marshmallow is bound to a realm: the plain stick roasts only over an Overworld fire, the blaze
- * rod over any Nether fire or an Overworld soul campfire (hot enough to stand in for the Nether). The wrong
- * pairing shows a flavour message instead of opening. In the Overworld the hub also keeps the night gate
+ * <p>Each marshmallow is bound to a fire: the End follows the same pairing rules as the Overworld. The plain
+ * stick works there as it does in the Overworld, while the blaze rod requires a soul campfire. In the Nether,
+ * only the blaze-rod marshmallow works and either campfire is hot enough. The wrong pairing shows the same
+ * flavour message used by the corresponding Overworld mismatch. In the Overworld the hub also keeps the night gate
  * ("not the time to roast marshmallows"); the Nether has no real day-night cycle, so its fire is always
- * available. Thunderstorms do not block it — a storm night still opens and can skip the night, it just
+ * available. Nether and End uses instead share a per-player 24000-tick cooldown and never participate in
+ * Overworld night skipping. Thunderstorms do not block it — a storm night still opens and can skip the night, it just
  * cannot skip the storm. The night check reads the day-time window directly so it stays correct during a
  * daytime thunderstorm (which darkens the sky and would fool a brightness check).
  */
@@ -67,16 +68,6 @@ public final class CampfireRoastEvents {
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
-            return;
-        }
-
-        if (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof BedBlock
-                && event.getEntity() instanceof ServerPlayer serverPlayer
-                && CampfireHubMenu.hasSpentTonight(serverPlayer)) {
-            event.setCanceled(true);
-            event.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(false));
-            serverPlayer.displayClientMessage(
-                    Component.translatable("message.limen.campfire_bed_locked"), true);
             return;
         }
 
@@ -103,16 +94,19 @@ public final class CampfireRoastEvents {
     private static void tryOpen(ServerPlayer player, Level level, BlockPos pos, BlockState state, ItemStack held) {
         boolean overworld = level.dimension() == Level.OVERWORLD;
         boolean nether = level.dimension() == Level.NETHER;
+        boolean end = level.dimension() == Level.END;
         boolean soulCampfire = state.is(Blocks.SOUL_CAMPFIRE);
 
-        // The plain stick roasts only over an Overworld fire; anywhere else just scolds the player.
-        if (held.is(ModItems.MARSHMALLOW_ONASTICK.get()) && !overworld) {
+        // The End deliberately uses the same marshmallow/fire requirements as the Overworld. The plain stick
+        // is therefore accepted in both realms, but remains too fragile for the Nether.
+        if (held.is(ModItems.MARSHMALLOW_ONASTICK.get()) && !overworld && !end) {
             player.displayClientMessage(Component.translatable("message.limen.marshmallow_too_hot"), true);
             return;
         }
-        // The blaze rod roasts over any Nether fire, or over an Overworld soul campfire (hot enough) — a plain
-        // Overworld campfire or any other realm is too weak.
-        if (held.is(ModItems.MARSHMALLOW_ONABLAZEROD.get()) && !nether && !(overworld && soulCampfire)) {
+        // Nether: either fire works. Overworld and End: the blaze rod requires a soul campfire. This also
+        // deliberately reuses the Overworld's "too cold" mismatch message in the End.
+        if (held.is(ModItems.MARSHMALLOW_ONABLAZEROD.get())
+                && !nether && !((overworld || end) && soulCampfire)) {
             player.displayClientMessage(Component.translatable("message.limen.marshmallow_too_cold"), true);
             return;
         }
@@ -130,11 +124,12 @@ public final class CampfireRoastEvents {
             }
         }
 
-        // One campfire use per night: once the player has obtained a craft (or rested) this night, the hub
-        // refuses to reopen until the next night — even if the night itself has not yet been skipped (e.g. on a
-        // multiplayer server where the sleep threshold is not met).
+        // Overworld: one successful use per night. Nether/End: one successful use per shared 24000-tick
+        // per-player cooldown. Merely opening this hub does not consume either allowance.
         if (CampfireHubMenu.hasSpentTonight(player)) {
-            player.displayClientMessage(Component.translatable("message.limen.campfire_already_used"), true);
+            player.displayClientMessage(Component.translatable(overworld
+                    ? "message.limen.campfire_already_used"
+                    : "message.limen.campfire_other_realm_cooldown"), true);
             return;
         }
 
@@ -243,11 +238,4 @@ public final class CampfireRoastEvents {
         }
     }
 
-    /** Each server tick, let the rest manager skip the night once enough players are resting or asleep. */
-    @SubscribeEvent
-    public static void onLevelTick(TickEvent.LevelTickEvent event) {
-        if (event.phase == TickEvent.Phase.END && event.level instanceof ServerLevel serverLevel) {
-            CampfireRestManager.tick(serverLevel);
-        }
-    }
 }

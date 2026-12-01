@@ -1,0 +1,484 @@
+{
+  "variants": {
+    "facing=north,level=0,powered=false": {
+      "model": "limen:block/redstone_rheostat_0"
+    },
+    "facing=north,level=0,powered=true": {
+      "model": "limen:block/redstone_rheostat_0_on"
+    },
+    "facing=north,level=1,powered=false": {
+      "model": "limen:block/redstone_rheostat_1"
+    },
+    "facing=north,level=1,powered=true": {
+      "model": "limen:block/redstone_rheostat_1_on"
+    },
+    "facing=north,level=2,powered=false": {
+      "model": "limen:block/redstone_rheostat_2"
+    },
+    "facing=north,level=2,powered=true": {
+      "model": "limen:block/redstone_rheostat_2_on"
+    },
+    "facing=north,level=3,powered=false": {
+      "model": "limen:block/redstone_rheostat_3"
+    },
+    "facing=north,level=3,powered=true": {
+      "model": "limen:block/redstone_rheostat_3_on"
+    },
+    "facing=north,level=4,powered=false": {
+      "model": "limen:block/redstone_rheostat_4"
+    },
+    "facing=north,level=4,powered=true": {
+      "model": "limen:block/redstone_rheostat_4_on"
+    },
+    "facing=north,level=5,powered=false": {
+      "model": "limen:block/redstone_rheostat_5"
+    },
+    "facing=north,level=5,powered=true": {
+      "model": "limen:block/redstone_rheostat_5_on"
+    },
+    "facing=north,level=6,powered=false": {
+      "model": "limen:block/redstone_rheostat_6"
+    },
+    "facing=north,level=6,powered=true": {
+      "model": "limen:block/redstone_rheostat_6_on"
+    },
+    "facing=north,level=7,powered=false": {
+      "model": "limen:block/redstone_rheostat_7"
+    },
+    "facing=north,level=7,powered=true": {
+      "model": "limen:block/redstone_rheostat_7_on"
+    },
+    "facing=north,level=8,powered=false": {
+      "model": "limen:block/redstone_rheostat_8"
+    },
+    "facing=north,level=8,powered=true": {
+      "model": "limen:block/redstone_rheostat_8_on"
+    },
+    "facing=north,level=9,powered=false": {
+      "model": "limen:block/redstone_rheostat_9"
+    },
+    "facing=north,level=9,powered=true": {
+      "model": "limen:block/redstone_rheostat_9_on"
+    },
+    "facing=north,level=10,powered=false": {
+      "model": "limen:block/redstone_rheostat_10"
+    },
+    "facing=north,level=10,powered=true": {
+      "model": "limen:block/redstone_rheostat_10_on"
+    },
+    "facing=north,level=11,powered=false": {
+      "model": "limen:block/redstone_rheostat_11"
+    },
+    "facing=north,level=11,powered=true": {
+      "model": "limen:block/redstone_rheostat_11_on"
+    },
+    "facing=north,level=12,powered=false": {
+      "model": "limen:block/redstone_rheostat_12"
+    },
+    "facing=north,level=12,powered=true": {
+      "model": "limen:block/redstone_rheostat_12_on"
+    },
+    "facing=north,level=13,powered=false": {
+      "model": "limen:block/redstone_rheostat_13"
+    },
+    "facing=north,level=13,powered=true": {
+      "model": "limen:block/redstone_rheostat_13_on"
+    },
+    "facing=north,level=14,powered=false": {
+      "model": "limen:block/redstone_rheostat_14"
+    },
+    "facing=north,level=14,powered=true": {
+      "model": "limen:block/redstone_rheostat_14_on"
+    },
+    "facing=north,level=15,powered=false": {
+      "model": "limen:block/redstone_rheostat_15"
+    },
+    "facing=north,level=15,powered=true": {
+      "model": "limen:block/redstone_rheostat_15_on"
+    },
+    "facing=east,level=0,powered=false": {
+      "model": "limen:block/redstone_rheostat_0",
+      "y": 90
+    },
+    "facing=east,level=0,powered=true": {
+      "model": "limen:block/redstone_rheostat_0_on",
+      "y": 90
+    },
+    "facing=east,level=1,powered=false": {
+      "model": "limen:block/redstone_rheostat_1",
+      "y": 90
+    },
+    "facing=east,level=1,powered=true": {
+      "model": "limen:block/redstone_rheostat_1_on",
+      "y": 90
+    },
+    "facing=east,level=2,powered=false": {
+      "model": "limen:block/redstone_rheostat_2",
+      "y": 90
+    },
+    "facing=east,level=2,powered=true": {
+      "model": "limen:block/redstone_rheostat_2_on",
+      "y": 90
+    },
+    "facing=east,level=3,powered=false": {
+      "model": "limen:block/redstone_rheostat_3",
+      "y": 90
+    },
+    "facing=east,level=3,powered=true": {
+      "model": "limen:block/redstone_rheostat_3_on",
+      "y": 90
+    },
+    "facing=east,level=4,powered=false": {
+      "model": "limen:block/redstone_rheostat_4",
+      "y": 90
+    },
+    "facing=east,level=4,powered=true": {
+      "model": "limen:block/redstone_rheostat_4_on",
+      "y": 90
+    },
+    "facing=east,level=5,powered=false": {
+      "model": "limen:block/redstone_rheostat_5",
+      "y": 90
+    },
+    "facing=east,level=5,powered=true": {
+      "model": "limen:block/redstone_rheostat_5_on",
+      "y": 90
+    },
+    "facing=east,level=6,powered=false": {
+      "model": "limen:block/redstone_rheostat_6",
+      "y": 90
+    },
+    "facing=east,level=6,powered=true": {
+      "model": "limen:block/redstone_rheostat_6_on",
+      "y": 90
+    },
+    "facing=east,level=7,powered=false": {
+      "model": "limen:block/redstone_rheostat_7",
+      "y": 90
+    },
+    "facing=east,level=7,powered=true": {
+      "model": "limen:block/redstone_rheostat_7_on",
+      "y": 90
+    },
+    "facing=east,level=8,powered=false": {
+      "model": "limen:block/redstone_rheostat_8",
+      "y": 90
+    },
+    "facing=east,level=8,powered=true": {
+      "model": "limen:block/redstone_rheostat_8_on",
+      "y": 90
+    },
+    "facing=east,level=9,powered=false": {
+      "model": "limen:block/redstone_rheostat_9",
+      "y": 90
+    },
+    "facing=east,level=9,powered=true": {
+      "model": "limen:block/redstone_rheostat_9_on",
+      "y": 90
+    },
+    "facing=east,level=10,powered=false": {
+      "model": "limen:block/redstone_rheostat_10",
+      "y": 90
+    },
+    "facing=east,level=10,powered=true": {
+      "model": "limen:block/redstone_rheostat_10_on",
+      "y": 90
+    },
+    "facing=east,level=11,powered=false": {
+      "model": "limen:block/redstone_rheostat_11",
+      "y": 90
+    },
+    "facing=east,level=11,powered=true": {
+      "model": "limen:block/redstone_rheostat_11_on",
+      "y": 90
+    },
+    "facing=east,level=12,powered=false": {
+      "model": "limen:block/redstone_rheostat_12",
+      "y": 90
+    },
+    "facing=east,level=12,powered=true": {
+      "model": "limen:block/redstone_rheostat_12_on",
+      "y": 90
+    },
+    "facing=east,level=13,powered=false": {
+      "model": "limen:block/redstone_rheostat_13",
+      "y": 90
+    },
+    "facing=east,level=13,powered=true": {
+      "model": "limen:block/redstone_rheostat_13_on",
+      "y": 90
+    },
+    "facing=east,level=14,powered=false": {
+      "model": "limen:block/redstone_rheostat_14",
+      "y": 90
+    },
+    "facing=east,level=14,powered=true": {
+      "model": "limen:block/redstone_rheostat_14_on",
+      "y": 90
+    },
+    "facing=east,level=15,powered=false": {
+      "model": "limen:block/redstone_rheostat_15",
+      "y": 90
+    },
+    "facing=east,level=15,powered=true": {
+      "model": "limen:block/redstone_rheostat_15_on",
+      "y": 90
+    },
+    "facing=south,level=0,powered=false": {
+      "model": "limen:block/redstone_rheostat_0",
+      "y": 180
+    },
+    "facing=south,level=0,powered=true": {
+      "model": "limen:block/redstone_rheostat_0_on",
+      "y": 180
+    },
+    "facing=south,level=1,powered=false": {
+      "model": "limen:block/redstone_rheostat_1",
+      "y": 180
+    },
+    "facing=south,level=1,powered=true": {
+      "model": "limen:block/redstone_rheostat_1_on",
+      "y": 180
+    },
+    "facing=south,level=2,powered=false": {
+      "model": "limen:block/redstone_rheostat_2",
+      "y": 180
+    },
+    "facing=south,level=2,powered=true": {
+      "model": "limen:block/redstone_rheostat_2_on",
+      "y": 180
+    },
+    "facing=south,level=3,powered=false": {
+      "model": "limen:block/redstone_rheostat_3",
+      "y": 180
+    },
+    "facing=south,level=3,powered=true": {
+      "model": "limen:block/redstone_rheostat_3_on",
+      "y": 180
+    },
+    "facing=south,level=4,powered=false": {
+      "model": "limen:block/redstone_rheostat_4",
+      "y": 180
+    },
+    "facing=south,level=4,powered=true": {
+      "model": "limen:block/redstone_rheostat_4_on",
+      "y": 180
+    },
+    "facing=south,level=5,powered=false": {
+      "model": "limen:block/redstone_rheostat_5",
+      "y": 180
+    },
+    "facing=south,level=5,powered=true": {
+      "model": "limen:block/redstone_rheostat_5_on",
+      "y": 180
+    },
+    "facing=south,level=6,powered=false": {
+      "model": "limen:block/redstone_rheostat_6",
+      "y": 180
+    },
+    "facing=south,level=6,powered=true": {
+      "model": "limen:block/redstone_rheostat_6_on",
+      "y": 180
+    },
+    "facing=south,level=7,powered=false": {
+      "model": "limen:block/redstone_rheostat_7",
+      "y": 180
+    },
+    "facing=south,level=7,powered=true": {
+      "model": "limen:block/redstone_rheostat_7_on",
+      "y": 180
+    },
+    "facing=south,level=8,powered=false": {
+      "model": "limen:block/redstone_rheostat_8",
+      "y": 180
+    },
+    "facing=south,level=8,powered=true": {
+      "model": "limen:block/redstone_rheostat_8_on",
+      "y": 180
+    },
+    "facing=south,level=9,powered=false": {
+      "model": "limen:block/redstone_rheostat_9",
+      "y": 180
+    },
+    "facing=south,level=9,powered=true": {
+      "model": "limen:block/redstone_rheostat_9_on",
+      "y": 180
+    },
+    "facing=south,level=10,powered=false": {
+      "model": "limen:block/redstone_rheostat_10",
+      "y": 180
+    },
+    "facing=south,level=10,powered=true": {
+      "model": "limen:block/redstone_rheostat_10_on",
+      "y": 180
+    },
+    "facing=south,level=11,powered=false": {
+      "model": "limen:block/redstone_rheostat_11",
+      "y": 180
+    },
+    "facing=south,level=11,powered=true": {
+      "model": "limen:block/redstone_rheostat_11_on",
+      "y": 180
+    },
+    "facing=south,level=12,powered=false": {
+      "model": "limen:block/redstone_rheostat_12",
+      "y": 180
+    },
+    "facing=south,level=12,powered=true": {
+      "model": "limen:block/redstone_rheostat_12_on",
+      "y": 180
+    },
+    "facing=south,level=13,powered=false": {
+      "model": "limen:block/redstone_rheostat_13",
+      "y": 180
+    },
+    "facing=south,level=13,powered=true": {
+      "model": "limen:block/redstone_rheostat_13_on",
+      "y": 180
+    },
+    "facing=south,level=14,powered=false": {
+      "model": "limen:block/redstone_rheostat_14",
+      "y": 180
+    },
+    "facing=south,level=14,powered=true": {
+      "model": "limen:block/redstone_rheostat_14_on",
+      "y": 180
+    },
+    "facing=south,level=15,powered=false": {
+      "model": "limen:block/redstone_rheostat_15",
+      "y": 180
+    },
+    "facing=south,level=15,powered=true": {
+      "model": "limen:block/redstone_rheostat_15_on",
+      "y": 180
+    },
+    "facing=west,level=0,powered=false": {
+      "model": "limen:block/redstone_rheostat_0",
+      "y": 270
+    },
+    "facing=west,level=0,powered=true": {
+      "model": "limen:block/redstone_rheostat_0_on",
+      "y": 270
+    },
+    "facing=west,level=1,powered=false": {
+      "model": "limen:block/redstone_rheostat_1",
+      "y": 270
+    },
+    "facing=west,level=1,powered=true": {
+      "model": "limen:block/redstone_rheostat_1_on",
+      "y": 270
+    },
+    "facing=west,level=2,powered=false": {
+      "model": "limen:block/redstone_rheostat_2",
+      "y": 270
+    },
+    "facing=west,level=2,powered=true": {
+      "model": "limen:block/redstone_rheostat_2_on",
+      "y": 270
+    },
+    "facing=west,level=3,powered=false": {
+      "model": "limen:block/redstone_rheostat_3",
+      "y": 270
+    },
+    "facing=west,level=3,powered=true": {
+      "model": "limen:block/redstone_rheostat_3_on",
+      "y": 270
+    },
+    "facing=west,level=4,powered=false": {
+      "model": "limen:block/redstone_rheostat_4",
+      "y": 270
+    },
+    "facing=west,level=4,powered=true": {
+      "model": "limen:block/redstone_rheostat_4_on",
+      "y": 270
+    },
+    "facing=west,level=5,powered=false": {
+      "model": "limen:block/redstone_rheostat_5",
+      "y": 270
+    },
+    "facing=west,level=5,powered=true": {
+      "model": "limen:block/redstone_rheostat_5_on",
+      "y": 270
+    },
+    "facing=west,level=6,powered=false": {
+      "model": "limen:block/redstone_rheostat_6",
+      "y": 270
+    },
+    "facing=west,level=6,powered=true": {
+      "model": "limen:block/redstone_rheostat_6_on",
+      "y": 270
+    },
+    "facing=west,level=7,powered=false": {
+      "model": "limen:block/redstone_rheostat_7",
+      "y": 270
+    },
+    "facing=west,level=7,powered=true": {
+      "model": "limen:block/redstone_rheostat_7_on",
+      "y": 270
+    },
+    "facing=west,level=8,powered=false": {
+      "model": "limen:block/redstone_rheostat_8",
+      "y": 270
+    },
+    "facing=west,level=8,powered=true": {
+      "model": "limen:block/redstone_rheostat_8_on",
+      "y": 270
+    },
+    "facing=west,level=9,powered=false": {
+      "model": "limen:block/redstone_rheostat_9",
+      "y": 270
+    },
+    "facing=west,level=9,powered=true": {
+      "model": "limen:block/redstone_rheostat_9_on",
+      "y": 270
+    },
+    "facing=west,level=10,powered=false": {
+      "model": "limen:block/redstone_rheostat_10",
+      "y": 270
+    },
+    "facing=west,level=10,powered=true": {
+      "model": "limen:block/redstone_rheostat_10_on",
+      "y": 270
+    },
+    "facing=west,level=11,powered=false": {
+      "model": "limen:block/redstone_rheostat_11",
+      "y": 270
+    },
+    "facing=west,level=11,powered=true": {
+      "model": "limen:block/redstone_rheostat_11_on",
+      "y": 270
+    },
+    "facing=west,level=12,powered=false": {
+      "model": "limen:block/redstone_rheostat_12",
+      "y": 270
+    },
+    "facing=west,level=12,powered=true": {
+      "model": "limen:block/redstone_rheostat_12_on",
+      "y": 270
+    },
+    "facing=west,level=13,powered=false": {
+      "model": "limen:block/redstone_rheostat_13",
+      "y": 270
+    },
+    "facing=west,level=13,powered=true": {
+      "model": "limen:block/redstone_rheostat_13_on",
+      "y": 270
+    },
+    "facing=west,level=14,powered=false": {
+      "model": "limen:block/redstone_rheostat_14",
+      "y": 270
+    },
+    "facing=west,level=14,powered=true": {
+      "model": "limen:block/redstone_rheostat_14_on",
+      "y": 270
+    },
+    "facing=west,level=15,powered=false": {
+      "model": "limen:block/redstone_rheostat_15",
+      "y": 270
+    },
+    "facing=west,level=15,powered=true": {
+      "model": "limen:block/redstone_rheostat_15_on",
+      "y": 270
+    }
+  }
+}

@@ -86,7 +86,7 @@ public class CampfireHubScreen extends AbstractContainerScreen<CampfireHubMenu> 
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        // No container texture: the hub is a floating button grid over the world/camera scene.
+        // The hub intentionally has no background texture; keep the world/campfire scene visible.
     }
 
     @Override

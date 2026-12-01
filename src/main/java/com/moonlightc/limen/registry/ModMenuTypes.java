@@ -8,6 +8,7 @@ import com.moonlightc.limen.inventory.CampfireHubMenu;
 import com.moonlightc.limen.inventory.CampfireMendMenu;
 import com.moonlightc.limen.inventory.CampfireMenu;
 import com.moonlightc.limen.inventory.TableSawMenu;
+import com.moonlightc.limen.inventory.RedstoneRheostatMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -52,6 +53,11 @@ public final class ModMenuTypes {
     public static final RegistryObject<MenuType<TableSawMenu>> TABLE_SAW = MENU_TYPES.register(
             "table_saw",
             () -> IForgeMenuType.create(TableSawMenu::new)
+    );
+
+    public static final RegistryObject<MenuType<RedstoneRheostatMenu>> REDSTONE_RHEOSTAT = MENU_TYPES.register(
+            "redstone_rheostat",
+            () -> IForgeMenuType.create(RedstoneRheostatMenu::new)
     );
 
     private ModMenuTypes() {

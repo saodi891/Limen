@@ -2,6 +2,7 @@ package com.moonlightc.limen.registry;
 
 import com.moonlightc.limen.Limen;
 import com.moonlightc.limen.block.entity.ArtisanBoxBlockEntity;
+import com.moonlightc.limen.block.entity.ThreeStagePistonBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -16,6 +17,11 @@ public final class ModBlockEntities {
             "artisan_box",
             () -> BlockEntityType.Builder.of(ArtisanBoxBlockEntity::new, ModBlocks.ARTISAN_BOX.get()).build(null)
     );
+
+    public static final RegistryObject<BlockEntityType<ThreeStagePistonBlockEntity>> THREE_STAGE_PISTON =
+            BLOCK_ENTITIES.register("three_stage_piston",
+                    () -> BlockEntityType.Builder.of(ThreeStagePistonBlockEntity::new,
+                            ModBlocks.THREE_STAGE_PISTON.get()).build(null));
 
     private ModBlockEntities() {
     }

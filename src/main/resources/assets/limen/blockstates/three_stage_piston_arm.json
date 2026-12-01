@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "facing=down": { "model": "limen:block/three_stage_position_piston_arm", "x": 90 },
+    "facing=up": { "model": "limen:block/three_stage_position_piston_arm", "x": 270 },
+    "facing=north": { "model": "limen:block/three_stage_position_piston_arm" },
+    "facing=south": { "model": "limen:block/three_stage_position_piston_arm", "y": 180 },
+    "facing=west": { "model": "limen:block/three_stage_position_piston_arm", "y": 270 },
+    "facing=east": { "model": "limen:block/three_stage_position_piston_arm", "y": 90 }
+  }
+}

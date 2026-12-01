@@ -10,15 +10,19 @@
     "ElectromagneticCrossbowMixin",
     "MechanicTrappedAiMixin",
     "MechanicTrappedVillagerMixin",
-    "PamaEntityQueryMixin"
+    "PamaEntityQueryMixin",
+    "CampfireSleepMixin",
+    "PistonMovingBlockEntityInvoker",
+    "PistonMovingBlockEntityAccessor"
   ],
   "client": [
     "CameraMixin",
     "ItemInHandLayerMixin",
     "ElectromagneticCrossbowHandRenderMixin",
-    "MechanicTrappedRendererMixin",
+    "MechanicTrappedVillagerModelMixin",
     "PolearmArmPoseMixin",
     "PolearmBraceSlowdownMixin",
+    "ItemRendererGlowmaskMixin",
     "PamaEntityPickingMixin",
     "ScreenEffectRendererMixin"
   ],

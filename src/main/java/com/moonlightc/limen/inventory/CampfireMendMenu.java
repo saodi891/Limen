@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -31,7 +32,7 @@ import net.minecraft.world.level.block.CampfireBlock;
  * restores {@link #REPAIR_FRACTION} of the item's max durability (rounded up); only the tapes actually
  * needed to reach full durability are spent when the result is taken.
  */
-public class CampfireMendMenu extends AbstractContainerMenu {
+public class CampfireMendMenu extends AbstractContainerMenu implements CampfireScene {
     public static final int MEND_SLOT = 0;
     public static final int TAPE_SLOT = 1;
     public static final int RESULT_SLOT = 2;
@@ -83,37 +84,47 @@ public class CampfireMendMenu extends AbstractContainerMenu {
             }
         };
 
-        this.addSlot(new Slot(this.inputContainer, MEND_SLOT, 62, 46) {
+        this.addSlot(new Slot(this.inputContainer, MEND_SLOT, 81, 26) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.isDamageableItem() && !isSpent();
             }
         });
-        this.addSlot(new Slot(this.inputContainer, TAPE_SLOT, 98, 46) {
+        this.addSlot(new Slot(this.inputContainer, TAPE_SLOT, 114, 26) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return isTape(stack) && !isSpent();
             }
         });
-        this.addSlot(new Slot(this.resultContainer, 0, 140, 46) {
+        this.addSlot(new Slot(this.resultContainer, 0, 156, 26) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
 
             @Override
+            public boolean mayPickup(Player player) {
+                return CampfireHubMenu.canClaimCampfireReward(player)
+                        && isNearLitCampfire() && super.mayPickup(player);
+            }
+
+            @Override
             public void onTake(Player player, ItemStack stack) {
-                consumeMend();
                 if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-                    CampfireHubMenu.grantCraftReward(serverPlayer);
+                    // Record the successful output before rebuilding the result so this night cannot yield
+                    // a second mend/enchant/brew result through a stale client interaction.
+                    if (!CampfireHubMenu.grantCraftReward(serverPlayer)) {
+                        return;
+                    }
                 }
+                consumeMend();
             }
         });
 
         for (int i = 0; i < 4; i++) {
             final EquipmentSlot equipment = ARMOR_SLOTS[i];
             final ResourceLocation icon = ARMOR_ICONS[i];
-            this.addSlot(new Slot(inventory, 39 - i, 8, 18 + i * 18) {
+            this.addSlot(new Slot(inventory, 39 - i, 8, 8 + i * 18) {
                 @Override
                 public int getMaxStackSize() {
                     return 1;
@@ -137,7 +148,7 @@ public class CampfireMendMenu extends AbstractContainerMenu {
                 }
             });
         }
-        this.addSlot(new Slot(inventory, 40, 8, 96) {
+        this.addSlot(new Slot(inventory, 40, 77, 62) {
             @Override
             public Pair<ResourceLocation, ResourceLocation> getNoItemIcon() {
                 return Pair.of(InventoryMenu.BLOCK_ATLAS, InventoryMenu.EMPTY_ARMOR_SLOT_SHIELD);
@@ -146,11 +157,11 @@ public class CampfireMendMenu extends AbstractContainerMenu {
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 138 + row * 18));
+                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(inventory, column, 8 + column * 18, 198));
+            this.addSlot(new Slot(inventory, column, 8 + column * 18, 142));
         }
 
         this.addDataSlot(new DataSlot() {
@@ -165,6 +176,11 @@ public class CampfireMendMenu extends AbstractContainerMenu {
                 syncedSpent = value;
             }
         });
+    }
+
+    @Override
+    public BlockPos getCampfirePos() {
+        return this.campfirePos;
     }
 
     /** Whether this player has already used the campfire tonight — locks the input slots and the Back button. */
@@ -201,6 +217,11 @@ public class CampfireMendMenu extends AbstractContainerMenu {
     }
 
     private void createResult() {
+        if (isSpent()) {
+            this.resultContainer.setItem(0, ItemStack.EMPTY);
+            this.broadcastChanges();
+            return;
+        }
         MendResult mend = computeMend(this.inputContainer.getItem(MEND_SLOT), this.inputContainer.getItem(TAPE_SLOT));
         this.resultContainer.setItem(0, mend == null ? ItemStack.EMPTY : mend.output());
         this.broadcastChanges();
@@ -243,7 +264,7 @@ public class CampfireMendMenu extends AbstractContainerMenu {
         this.access.execute((level, pos) -> {
             long gameTime = level.getGameTime();
             if (this.lastSoundTime != gameTime) {
-                level.playSound(null, pos, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, pos, SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
                 this.lastSoundTime = gameTime;
             }
         });
@@ -275,7 +296,7 @@ public class CampfireMendMenu extends AbstractContainerMenu {
         ItemStack original = stack.copy();
 
         if (index == RESULT_SLOT) {
-            if (!this.isNearLitCampfire()) {
+            if (!CampfireHubMenu.canClaimCampfireReward(player) || !this.isNearLitCampfire()) {
                 return ItemStack.EMPTY;
             }
             if (!this.moveItemStackTo(stack, INV_START, INV_END, true)) {
@@ -315,6 +336,13 @@ public class CampfireMendMenu extends AbstractContainerMenu {
         }
         slot.onTake(player, stack);
         return original;
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (!CampfireScene.blocksHotbarMarshmallowClick(this, player, slotId, button, clickType)) {
+            super.clicked(slotId, button, clickType, player);
+        }
     }
 
     @Override

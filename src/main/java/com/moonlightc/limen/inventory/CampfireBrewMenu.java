@@ -14,6 +14,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.ResultContainer;
@@ -30,7 +31,7 @@ import net.minecraft.world.level.block.CampfireBlock;
  * the potion's effects. Taking the result spends one potion and every arrow in the right slot. This is the
  * "tier 1" behaviour; richer results come later.
  */
-public class CampfireBrewMenu extends AbstractContainerMenu {
+public class CampfireBrewMenu extends AbstractContainerMenu implements CampfireScene {
     public static final int POTION_SLOT = 0;
     public static final int ARROW_SLOT = 1;
     public static final int RESULT_SLOT = 2;
@@ -71,13 +72,13 @@ public class CampfireBrewMenu extends AbstractContainerMenu {
             }
         };
 
-        this.addSlot(new Slot(this.inputContainer, POTION_SLOT, 44, 35) {
+        this.addSlot(new Slot(this.inputContainer, POTION_SLOT, 59, 14) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return isPotion(stack) && !isSpent();
             }
         });
-        this.addSlot(new Slot(this.inputContainer, ARROW_SLOT, 80, 35) {
+        this.addSlot(new Slot(this.inputContainer, ARROW_SLOT, 79, 14) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return isArrow(stack) && !isSpent();
@@ -88,28 +89,44 @@ public class CampfireBrewMenu extends AbstractContainerMenu {
                 return ARROW_MAX;
             }
         });
-        this.addSlot(new Slot(this.resultContainer, 0, 124, 35) {
+        this.addSlot(new Slot(this.resultContainer, 0, 99, 14) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
 
             @Override
+            public boolean mayPickup(Player player) {
+                return CampfireHubMenu.canClaimCampfireReward(player)
+                        && hasValidBrewResult()
+                        && isNearLitCampfire() && super.mayPickup(player);
+            }
+
+            @Override
             public void onTake(Player player, ItemStack stack) {
-                consumeBatch();
-                if (player instanceof ServerPlayer serverPlayer) {
-                    CampfireHubMenu.grantCraftReward(serverPlayer);
+                // Moving an unrelated item around this menu must never count as a completed campfire craft.
+                // Revalidate both the taken output and its live inputs on the server before roasting the
+                // marshmallow or recording the nightly/cooldown use.
+                if (!isValidBrewCompletion(stack)) {
+                    createResult();
+                    return;
                 }
+                if (player instanceof ServerPlayer serverPlayer) {
+                    if (!CampfireHubMenu.grantCraftReward(serverPlayer)) {
+                        return;
+                    }
+                }
+                consumeBatch();
             }
         });
 
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 118 + row * 18));
+                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(inventory, column, 8 + column * 18, 176));
+            this.addSlot(new Slot(inventory, column, 8 + column * 18, 142));
         }
 
         this.addDataSlot(new DataSlot() {
@@ -123,6 +140,11 @@ public class CampfireBrewMenu extends AbstractContainerMenu {
                 syncedSpent = value;
             }
         });
+    }
+
+    @Override
+    public BlockPos getCampfirePos() {
+        return this.campfirePos;
     }
 
     /** Whether this player has already used the campfire tonight — locks the input slots and the Back button. */
@@ -178,6 +200,11 @@ public class CampfireBrewMenu extends AbstractContainerMenu {
      * and thick potions have no target tipped arrow, so they brew nothing.
      */
     private void createResult() {
+        if (isSpent()) {
+            this.resultContainer.setItem(0, ItemStack.EMPTY);
+            this.broadcastChanges();
+            return;
+        }
         ItemStack potion = this.inputContainer.getItem(POTION_SLOT);
         ItemStack arrows = this.inputContainer.getItem(ARROW_SLOT);
         if (isPotion(potion) && isArrow(arrows) && !arrows.isEmpty()
@@ -190,6 +217,31 @@ public class CampfireBrewMenu extends AbstractContainerMenu {
             this.resultContainer.setItem(0, ItemStack.EMPTY);
         }
         this.broadcastChanges();
+    }
+
+    /** True only while the result slot represents a real potion + arrow brew from the current inputs. */
+    private boolean hasValidBrewResult() {
+        return isValidBrewCompletion(this.resultContainer.getItem(0));
+    }
+
+    /**
+     * Server-side transaction check for claiming a brew result. The output must be tipped arrows and must
+     * still match a live effect-bearing potion plus the current plain-arrow batch. This prevents an empty,
+     * stale, visually overlapping, or otherwise unrelated slot interaction from consuming the campfire use.
+     */
+    private boolean isValidBrewCompletion(ItemStack output) {
+        ItemStack potion = this.inputContainer.getItem(POTION_SLOT);
+        ItemStack arrows = this.inputContainer.getItem(ARROW_SLOT);
+        if (output.isEmpty() || !output.is(Items.TIPPED_ARROW)
+                || !isPotion(potion) || PotionUtils.getMobEffects(potion).isEmpty()
+                || !isArrow(arrows) || arrows.isEmpty()) {
+            return false;
+        }
+
+        ItemStack expected = new ItemStack(Items.TIPPED_ARROW, arrows.getCount());
+        PotionUtils.setPotion(expected, PotionUtils.getPotion(potion));
+        PotionUtils.setCustomEffects(expected, PotionUtils.getCustomEffects(potion));
+        return ItemStack.isSameItemSameTags(output, expected);
     }
 
     /** One take == one batch: a single potion plus every arrow currently in the right slot. */
@@ -252,7 +304,9 @@ public class CampfireBrewMenu extends AbstractContainerMenu {
         ItemStack original = stack.copy();
 
         if (index == RESULT_SLOT) {
-            if (!this.isNearLitCampfire() || !hasRoomFor(stack)) {
+            if (!CampfireHubMenu.canClaimCampfireReward(player)
+                    || !hasValidBrewResult()
+                    || !this.isNearLitCampfire() || !hasRoomFor(stack)) {
                 return ItemStack.EMPTY;
             }
             if (!this.moveItemStackTo(stack, INV_START, INV_END, true)) {
@@ -292,6 +346,13 @@ public class CampfireBrewMenu extends AbstractContainerMenu {
         }
         slot.onTake(player, stack);
         return original;
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (!CampfireScene.blocksHotbarMarshmallowClick(this, player, slotId, button, clickType)) {
+            super.clicked(slotId, button, clickType, player);
+        }
     }
 
     @Override

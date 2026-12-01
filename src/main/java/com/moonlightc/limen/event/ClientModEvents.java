@@ -10,6 +10,7 @@ import com.moonlightc.limen.entity.client.PamaRenderer;
 import com.moonlightc.limen.entity.client.SilkBabyRenderer;
 import com.moonlightc.limen.entity.client.SkeletonChippedRenderer;
 import com.moonlightc.limen.entity.client.ZombieChippedRenderer;
+import com.moonlightc.limen.entity.client.ThreeStagePistonRenderer;
 import com.moonlightc.limen.entity.client.TowerGuardRenderer;
 import com.moonlightc.limen.entity.client.TowerGhostRenderer;
 import com.moonlightc.limen.entity.client.TowerGhostBlueFlameRenderer;
@@ -26,6 +27,7 @@ import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -38,6 +40,14 @@ public final class ClientModEvents {
     @SubscribeEvent
     public static void registerModelLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(MechanicTrappedModel.LAYER_LOCATION, MechanicTrappedModel::createBodyLayer);
+    }
+
+    @SubscribeEvent
+    public static void registerAdditionalModels(ModelEvent.RegisterAdditional event) {
+        event.register(com.moonlightc.limen.Limen.id("block/three_stage_position_piston_arm"));
+        event.register(com.moonlightc.limen.Limen.id("block/three_stage_position_piston_arm_short"));
+        event.register(com.moonlightc.limen.Limen.id("block/three_stage_position_piston_head"));
+        event.register(com.moonlightc.limen.Limen.id("block/three_stage_position_piston_head_short"));
     }
 
     @SubscribeEvent
@@ -61,6 +71,8 @@ public final class ClientModEvents {
                 com.moonlightc.limen.entity.client.TotemOfRelinkRenderer::new);
         event.registerBlockEntityRenderer(com.moonlightc.limen.registry.ModBlockEntities.ARTISAN_BOX.get(),
                 context -> new com.moonlightc.limen.entity.client.ArtisanBoxRenderer());
+        event.registerBlockEntityRenderer(com.moonlightc.limen.registry.ModBlockEntities.THREE_STAGE_PISTON.get(),
+                ThreeStagePistonRenderer::new);
     }
 
     @SubscribeEvent
@@ -88,7 +100,11 @@ public final class ClientModEvents {
             net.minecraft.client.gui.screens.MenuScreens.register(
                     com.moonlightc.limen.registry.ModMenuTypes.TABLE_SAW.get(),
                     com.moonlightc.limen.client.gui.TableSawScreen::new);
+            net.minecraft.client.gui.screens.MenuScreens.register(
+                    com.moonlightc.limen.registry.ModMenuTypes.REDSTONE_RHEOSTAT.get(),
+                    com.moonlightc.limen.client.gui.RedstoneRheostatScreen::new);
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.STRUCTURE_VOID_BLOCK.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.REDSTONE_RHEOSTAT.get(), RenderType.cutout());
             ItemProperties.register(ModItems.ELECTROMAGNETIC_CROSSBOW.get(), ResourceLocation.fromNamespaceAndPath("minecraft", "pull"),
                     (stack, level, entity, seed) -> getPull(stack, level, entity));
             ItemProperties.register(ModItems.ELECTROMAGNETIC_CROSSBOW.get(), ResourceLocation.fromNamespaceAndPath("minecraft", "pulling"),

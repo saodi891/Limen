@@ -88,8 +88,8 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public final class EniacEntity extends Monster implements GeoEntity {
-    // CombatRules scales protection by 4% per point, so 20 points yields 80% damage reduction.
-    private static final float BUILT_IN_PROTECTION = 20.0F;
+    // Built-in protection reduces eligible damage by 64%, matching 16 protection points.
+    private static final float BUILT_IN_PROTECTION = 16.0F;
     private static final double WALK_SPEED_MODIFIER = 1.0D;
     private static final double RUN_SPEED_MODIFIER = 1.375D;
     private static final double RETREAT_SPEED_MODIFIER = 0.325D;

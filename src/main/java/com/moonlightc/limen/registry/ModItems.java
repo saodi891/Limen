@@ -234,6 +234,16 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.TABLE_SAW.get(), new Item.Properties())
     );
 
+    public static final RegistryObject<Item> REDSTONE_RHEOSTAT = ITEMS.register(
+            "redstone_rheostat",
+            () -> new BlockItem(ModBlocks.REDSTONE_RHEOSTAT.get(), new Item.Properties())
+    );
+
+    public static final RegistryObject<Item> THREE_STAGE_PISTON = ITEMS.register(
+            "three_stage_piston",
+            () -> new BlockItem(ModBlocks.THREE_STAGE_PISTON.get(), new Item.Properties())
+    );
+
     public static final RegistryObject<Item> ARTISAN_HEART = ITEMS.register(
             "artisan_heart",
             () -> new com.moonlightc.limen.item.ArtisanHeartItem(new Item.Properties().stacksTo(1).fireResistant())

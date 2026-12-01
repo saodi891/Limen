@@ -30,13 +30,14 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.STRUCTURE_VOID_BLOCK.get());
                         output.accept(ModItems.ARTISAN_BOX.get());
                         output.accept(ModItems.TABLE_SAW.get());
+                        output.accept(ModItems.REDSTONE_RHEOSTAT.get());
+                        output.accept(ModItems.THREE_STAGE_PISTON.get());
                         output.accept(ModItems.ARTISAN_HEART.get());
                         output.accept(ModItems.SKELETON_CHIPPED_SPAWN_EGG.get());
                         output.accept(ModItems.ZOMBIE_CHIPPED_SPAWN_EGG.get());
                         output.accept(ModItems.DAMAGED_CHIP.get());
                         output.accept(ModItems.CHARGED_COIL_ARROW.get());
                         output.accept(ModItems.ELECTROMAGNETIC_CROSSBOW.get());
-                        output.accept(ModItems.FLAME_CHASING_DAGGER.get());
                         output.accept(ModItems.MINDCONTROL_CHIP.get());
                         output.accept(ModItems.GOLDEN_SILK_THREAD.get());
                         output.accept(ModItems.ROYAL_STAMPED_GOLD_INGOT.get());

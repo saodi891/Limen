@@ -10,9 +10,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 
 /**
- * Handles multiplayer night skipping for campfire use and beds. Campfire users are excluded from the
- * vanilla bed-sleep percentage; the night skips when the remaining eligible players meet that threshold,
- * or when every active Overworld player has used a campfire.
+ * Supplies campfire-use votes to the vanilla sleep decision. The vanilla ServerLevel remains responsible for
+ * advancing time, waking bed sleepers, and applying the normal weather-cycle behavior.
  */
 public final class CampfireRestManager {
     private CampfireRestManager() {
@@ -20,92 +19,82 @@ public final class CampfireRestManager {
 
     /** Reports campfire-use progress after a player rests or completes a campfire enhancement. */
     public static void onCampfireUsed(ServerPlayer player) {
-        if (!(player.level() instanceof ServerLevel level)) {
-            return;
-        }
-        if (level.dimension() != Level.OVERWORLD) {
+        if (!(player.level() instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) {
             return;
         }
 
         int used = 0;
         int active = 0;
-        for (ServerPlayer p : level.players()) {
-            if (p.isSpectator()) {
+        for (ServerPlayer candidate : level.players()) {
+            if (candidate.isSpectator()) {
                 continue;
             }
             active++;
-            if (CampfireHubMenu.hasSpentTonight(p)) {
+            if (CampfireHubMenu.hasSpentTonight(candidate)) {
                 used++;
             }
         }
         if (used < active) {
             Component message = Component.translatable("message.limen.campfire_resting", used, active);
-            for (ServerPlayer p : level.players()) {
-                p.displayClientMessage(message, true);
+            for (ServerPlayer candidate : level.players()) {
+                candidate.displayClientMessage(message, true);
             }
         }
     }
 
-    /** Per-level server tick: evaluate eligible bed sleepers and the all-campfire-users condition. */
-    public static void tick(ServerLevel level) {
+    /**
+     * Used by the ServerLevel sleep-status mixin as the campfire-vote equivalent of vanilla's bed threshold.
+     * A successful result only opens the native sleep-completion branch; it never edits world time itself.
+     */
+    public static boolean shouldSkipWithCampfireVotes(ServerLevel level, int sleepingPercentage) {
         if (level.dimension() != Level.OVERWORLD) {
-            return;
+            return false;
         }
 
-        long time = level.getDayTime() % 24000L;
-        if (time < CampfireRoastEvents.NIGHT_START || time > CampfireRoastEvents.NIGHT_END) {
-            return;
-        }
-        if (!level.getGameRules().getBoolean(GameRules.RULE_DAYLIGHT)) {
-            return;
+        long timeOfDay = Math.floorMod(level.getDayTime(), 24000L);
+        if (timeOfDay < CampfireRoastEvents.NIGHT_START || timeOfDay > CampfireRoastEvents.NIGHT_END) {
+            return false;
         }
 
         int active = 0;
-        int campfireUsers = 0;
-        int eligibleForBed = 0;
-        int sleeping = 0;
+        int campfireVotes = 0;
+        int bedEligible = 0;
+        int bedSleepers = 0;
         for (ServerPlayer player : level.players()) {
             if (player.isSpectator()) {
                 continue;
             }
             active++;
-            if (CampfireHubMenu.hasSpentTonight(player)) {
-                campfireUsers++;
-            } else {
-                eligibleForBed++;
-                if (player.isSleeping()) {
-                    sleeping++;
-                }
+            boolean campfireVote = !player.isSleeping() && CampfireHubMenu.hasActiveCampfireSleepVote(player);
+            if (campfireVote) {
+                campfireVotes++;
+                continue;
             }
-        }
-        if (active == 0) {
-            return;
-        }
-
-        boolean everyoneUsedCampfire = campfireUsers == active;
-        boolean enoughBedSleepers = eligibleForBed > 0
-                && sleeping >= sleepersNeeded(level, eligibleForBed);
-        if (!everyoneUsedCampfire && !enoughBedSleepers) {
-            return;
-        }
-
-        long next = level.getDayTime() + 24000L;
-        level.setDayTime(next - next % 24000L);
-        // Deliberately do NOT clear the weather: a campfire rest only skips the night, it cannot skip a storm.
-        // Any ongoing rain or thunder carries into the new day (unlike vanilla bed sleep, which clears it).
-        for (ServerPlayer player : level.players()) {
+            bedEligible++;
             if (player.isSleeping()) {
-                player.stopSleepInBed(false, false);
+                bedSleepers++;
             }
-            if (CampfireHubMenu.hasSpentTonight(player)) {
+        }
+        if (active == 0 || campfireVotes == 0) {
+            return false;
+        }
+
+        boolean everyoneUsedCampfire = campfireVotes == active;
+        boolean enoughBedSleepers = bedEligible > 0
+                && bedSleepers >= Math.max(1, Mth.ceil(bedEligible * sleepingPercentage / 100.0F));
+        return everyoneUsedCampfire || enoughBedSleepers;
+    }
+
+    /** Called only from vanilla's wake-up path, after its sleep vote has actually succeeded. */
+    public static void consumeCampfireSleepVotes(ServerLevel level) {
+        if (level.dimension() != Level.OVERWORLD) {
+            return;
+        }
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator() && CampfireHubMenu.hasActiveCampfireSleepVote(player)) {
+                CampfireHubMenu.consumeCampfireSleepVote(player);
                 player.resetStat(Stats.CUSTOM.get(Stats.TIME_SINCE_REST));
             }
         }
-    }
-
-    /** Vanilla percentage rule, applied to players who have not already used a campfire tonight. */
-    private static int sleepersNeeded(ServerLevel level, int active) {
-        int percentage = level.getGameRules().getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
-        return Math.max(1, Mth.ceil(active * percentage / 100.0F));
     }
 }

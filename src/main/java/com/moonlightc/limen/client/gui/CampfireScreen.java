@@ -38,7 +38,8 @@ public class CampfireScreen extends AbstractContainerScreen<CampfireMenu> {
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.blit(CONTAINER_TEXTURE, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight);
+        graphics.blit(CONTAINER_TEXTURE, this.leftPos, this.topPos,
+                0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
         for (int slot = 0; slot < CampfireMenu.ROAST_SLOTS; slot++) {
             int filled = this.menu.getRoastTicks(slot) * BAR_WIDTH / CampfireMenu.ROAST_TICKS;
@@ -46,7 +47,15 @@ public class CampfireScreen extends AbstractContainerScreen<CampfireMenu> {
                 continue;
             }
             int x = this.leftPos + CampfireMenu.SLOT_ROW_X + slot * CampfireMenu.SLOT_PITCH;
-            graphics.blit(CONTAINER_TEXTURE, x, this.topPos + BAR_Y, BAR_U, BAR_V, filled, BAR_HEIGHT);
+            graphics.blit(CONTAINER_TEXTURE, x, this.topPos + BAR_Y,
+                    BAR_U, BAR_V, filled, BAR_HEIGHT, 256, 256);
         }
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        // Keep the inventory caption, but omit the campfire/workstation name in the upper-left corner.
+        graphics.drawString(this.font, Component.translatable("container.inventory"),
+                8, this.inventoryLabelY, 0x404040, false);
     }
 }

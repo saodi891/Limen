@@ -16,6 +16,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
@@ -37,13 +38,14 @@ import java.util.Random;
  * levels 1-2 / 3-4 / 5-6 (clamped to each enchantment's max). Applying one spends that offer's
  * variable point cost; rerolling spends one point and advances the seed.
  */
-public class CampfireEnchantMenu extends AbstractContainerMenu {
+public class CampfireEnchantMenu extends AbstractContainerMenu implements CampfireScene {
     public static final int INPUT_SLOT = 0;
+    public static final int POINT_SLOT = 1;
     public static final int REROLL_BUTTON = 10;
     public static final int BACK_BUTTON = 100;
-    private static final int INVENTORY_START = 1;
-    private static final int INVENTORY_END = 37;
-    private static final int MAIN_INVENTORY_END = 28;
+    private static final int INVENTORY_START = 2;
+    private static final int INVENTORY_END = 38;
+    private static final int MAIN_INVENTORY_END = 29;
 
     private static final int MAX_TIER = 2;
     private static final int REROLL_COST = 1;
@@ -56,11 +58,12 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
     private final BlockPos campfirePos;
     private final Inventory playerInventory;
     private final Container inputContainer;
+    private final Container pointContainer;
     private final Slot inputSlot;
+    private final Slot pointSlot;
     private final DataSlot tierData = DataSlot.standalone();
     private final DataSlot seedData = DataSlot.standalone();
     private int syncedSpent;
-    private long lastSoundTime;
 
     /** A single rolled enchantment option: the enchantment, its clamped level and its point cost. */
     public record EnchantOffer(Enchantment enchantment, int level, int cost) {}
@@ -82,8 +85,15 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
                 CampfireEnchantMenu.this.broadcastChanges();
             }
         };
+        this.pointContainer = new SimpleContainer(1) {
+            @Override
+            public void setChanged() {
+                super.setChanged();
+                CampfireEnchantMenu.this.broadcastChanges();
+            }
+        };
 
-        this.inputSlot = this.addSlot(new Slot(this.inputContainer, INPUT_SLOT, 80, 20) {
+        this.inputSlot = this.addSlot(new Slot(this.inputContainer, INPUT_SLOT, 15, 24) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return !availableEnchantments(stack).isEmpty() && !isSpent();
@@ -94,13 +104,19 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
                 return 1;
             }
         });
+        this.pointSlot = this.addSlot(new Slot(this.pointContainer, 0, 36, 24) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.is(ModItems.ENCHANTMENT_POINTS.get()) && !isSpent();
+            }
+        });
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 174 + row * 18));
+                this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 84 + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            this.addSlot(new Slot(inventory, column, 8 + column * 18, 232));
+            this.addSlot(new Slot(inventory, column, 8 + column * 18, 142));
         }
 
         this.addDataSlot(this.tierData);
@@ -133,6 +149,11 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
         });
     }
 
+    @Override
+    public BlockPos getCampfirePos() {
+        return this.campfirePos;
+    }
+
     /** Whether this player has already used the campfire tonight — locks the input slot, apply and Back. */
     private boolean isSpent() {
         if (this.playerInventory.player instanceof ServerPlayer sp) {
@@ -153,16 +174,10 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
         return this.seedData.get();
     }
 
-    /** Counts the enchantment points the player is carrying — drives both the server spend and the client UI. */
+    /** Counts only the enchantment points inserted in the dedicated input slot. */
     public int getEnchantmentPoints() {
-        int total = 0;
-        for (int i = 0; i < this.playerInventory.getContainerSize(); i++) {
-            ItemStack stack = this.playerInventory.getItem(i);
-            if (stack.is(ModItems.ENCHANTMENT_POINTS.get())) {
-                total += stack.getCount();
-            }
-        }
-        return total;
+        return this.pointSlot.getItem().is(ModItems.ENCHANTMENT_POINTS.get())
+                ? this.pointSlot.getItem().getCount() : 0;
     }
     /**
      * Vanilla, non-curse, non-treasure enchantments the stack can accept — but only while it carries no
@@ -284,7 +299,6 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
             int newSeed = (short) (this.seedData.get() * 1664525 + 1013904223);
             persistentData(serverPlayer).putInt(SEED_KEY, newSeed);
             this.seedData.set(newSeed);
-            playUseSound();
             this.broadcastChanges();
             return true;
         }
@@ -294,6 +308,9 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
             return false;
         }
         EnchantOffer offer = offers.get(id);
+        if (!CampfireHubMenu.canClaimCampfireReward(serverPlayer)) {
+            return false;
+        }
         if (getEnchantmentPoints() < offer.cost()) {
             serverPlayer.displayClientMessage(
                     net.minecraft.network.chat.Component.translatable("message.limen.enchant_no_point"), true);
@@ -304,36 +321,22 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
         }
         input.enchant(offer.enchantment(), offer.level());
         this.inputSlot.setChanged();
-        playUseSound();
-        CampfireHubMenu.grantCraftReward(serverPlayer);
+        if (!CampfireHubMenu.grantCraftReward(serverPlayer)) {
+            return false;
+        }
+        // Send the completion sound directly to the player who successfully enchanted an item.
+        serverPlayer.playNotifySound(SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
         this.broadcastChanges();
         return true;
-    }
-
-    private void playUseSound() {
-        this.access.execute((level, pos) -> {
-            long gameTime = level.getGameTime();
-            if (this.lastSoundTime != gameTime) {
-                level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
-                this.lastSoundTime = gameTime;
-            }
-        });
     }
 
     private boolean consumeEnchantmentPoints(int amount) {
         if (getEnchantmentPoints() < amount) {
             return false;
         }
-        int remaining = amount;
-        for (int i = 0; i < this.playerInventory.getContainerSize() && remaining > 0; i++) {
-            ItemStack stack = this.playerInventory.getItem(i);
-            if (stack.is(ModItems.ENCHANTMENT_POINTS.get())) {
-                int take = Math.min(remaining, stack.getCount());
-                stack.shrink(take);
-                remaining -= take;
-            }
-        }
-        return remaining == 0;
+        this.pointSlot.getItem().shrink(amount);
+        this.pointSlot.setChanged();
+        return true;
     }
 
     private static CompoundTag persistentData(Player player) {
@@ -368,8 +371,12 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack original = stack.copy();
 
-        if (index == INPUT_SLOT) {
+        if (index == INPUT_SLOT || index == POINT_SLOT) {
             if (!this.moveItemStackTo(stack, INVENTORY_START, INVENTORY_END, true)) {
+                return ItemStack.EMPTY;
+            }
+        } else if (stack.is(ModItems.ENCHANTMENT_POINTS.get())) {
+            if (!this.moveItemStackTo(stack, POINT_SLOT, POINT_SLOT + 1, false)) {
                 return ItemStack.EMPTY;
             }
         } else if (!availableEnchantments(stack).isEmpty()) {
@@ -397,8 +404,16 @@ public class CampfireEnchantMenu extends AbstractContainerMenu {
     }
 
     @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (!CampfireScene.blocksHotbarMarshmallowClick(this, player, slotId, button, clickType)) {
+            super.clicked(slotId, button, clickType, player);
+        }
+    }
+
+    @Override
     public void removed(Player player) {
         super.removed(player);
         this.clearContainer(player, this.inputContainer);
+        this.clearContainer(player, this.pointContainer);
     }
 }

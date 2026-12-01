@@ -9,6 +9,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.SimpleContainerData;
@@ -152,6 +153,13 @@ public class CampfireMenu extends AbstractContainerMenu implements CampfireScene
             slot.setChanged();
         }
         return original;
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (!CampfireScene.blocksHotbarMarshmallowClick(this, player, slotId, button, clickType)) {
+            super.clicked(slotId, button, clickType, player);
+        }
     }
 
     @Override

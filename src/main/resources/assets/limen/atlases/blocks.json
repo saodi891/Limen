@@ -1,0 +1,44 @@
+{
+  "sources": [
+    {
+      "type": "single",
+      "resource": "limen:item/charged_coil_arrow_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/electromagnetic_crossbow_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/electromagnetic_crossbow_charged_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/electromagnetic_crossbow_pulling_0_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/electromagnetic_crossbow_pulling_1_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/electromagnetic_crossbow_pulling_2_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/electromagnetic_crossbow_charged_coil_arrow_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/electromagnetic_crossbow_spectral_arrow_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/power_polearm_3d_glowmask"
+    },
+    {
+      "type": "single",
+      "resource": "limen:item/royal_polearm_3d_glowmask"
+    }
+  ]
+}
