@@ -1,10 +1,16 @@
 {
   "variants": {
-    "facing=down": { "model": "limen:block/three_stage_position_piston_arm", "x": 90 },
-    "facing=up": { "model": "limen:block/three_stage_position_piston_arm", "x": 270 },
-    "facing=north": { "model": "limen:block/three_stage_position_piston_arm" },
-    "facing=south": { "model": "limen:block/three_stage_position_piston_arm", "y": 180 },
-    "facing=west": { "model": "limen:block/three_stage_position_piston_arm", "y": 270 },
-    "facing=east": { "model": "limen:block/three_stage_position_piston_arm", "y": 90 }
+    "facing=down,short=false": { "model": "limen:block/three_stage_position_piston_arm", "x": 90 },
+    "facing=up,short=false": { "model": "limen:block/three_stage_position_piston_arm", "x": 270 },
+    "facing=north,short=false": { "model": "limen:block/three_stage_position_piston_arm" },
+    "facing=south,short=false": { "model": "limen:block/three_stage_position_piston_arm", "y": 180 },
+    "facing=west,short=false": { "model": "limen:block/three_stage_position_piston_arm", "y": 270 },
+    "facing=east,short=false": { "model": "limen:block/three_stage_position_piston_arm", "y": 90 },
+    "facing=down,short=true": { "model": "limen:block/three_stage_position_piston_arm_short", "x": 90 },
+    "facing=up,short=true": { "model": "limen:block/three_stage_position_piston_arm_short", "x": 270 },
+    "facing=north,short=true": { "model": "limen:block/three_stage_position_piston_arm_short" },
+    "facing=south,short=true": { "model": "limen:block/three_stage_position_piston_arm_short", "y": 180 },
+    "facing=west,short=true": { "model": "limen:block/three_stage_position_piston_arm_short", "y": 270 },
+    "facing=east,short=true": { "model": "limen:block/three_stage_position_piston_arm_short", "y": 90 }
   }
 }

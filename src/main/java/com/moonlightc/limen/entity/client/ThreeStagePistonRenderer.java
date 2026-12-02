@@ -38,12 +38,20 @@ public class ThreeStagePistonRenderer implements BlockEntityRenderer<ThreeStageP
         pose.pushPose();
         rotateToFacing(pose, facing);
 
-        int completedArmCount = Math.min(2, Math.max(0, Mth.ceil(stroke) - 1));
-        int activeArmSegment = Math.min(piston.getSegmentFrom(), piston.getSegmentTo()) - 1;
-        for (int segment = 0; segment < completedArmCount; segment++) {
+        // On extension, attach the next arm before the head starts moving into that
+        // segment. On retraction, let the outermost arm disappear only as the head
+        // finishes retracting through its segment.
+        int armCount = extending
+                ? Math.max(Mth.ceil(stroke), piston.getSegmentTo())
+                : Mth.ceil(stroke);
+        armCount = Mth.clamp(armCount, 0, 3);
+        int activeArmSegment = Math.max(piston.getSegmentFrom(), piston.getSegmentTo()) - 1;
+        for (int segment = 0; segment < armCount; segment++) {
             pose.pushPose();
             pose.translate(0.0D, 0.0D, -segment);
-            boolean shortArm = segment == activeArmSegment && useShortModel;
+            // The arm anchored in the piston-base cell is permanently short; only the
+            // telescoping arm farther out swaps between the short and full models.
+            boolean shortArm = segment == 0 || (segment == activeArmSegment && useShortModel);
             renderModel(piston, shortArm ? ARM_SHORT : ARM, pose, buffers, packedLight, packedOverlay);
             pose.popPose();
         }

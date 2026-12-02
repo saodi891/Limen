@@ -19,8 +19,8 @@ import net.minecraftforge.fml.common.Mod;
 /**
  * Server-authoritative immobilization for the Shocked effect. The movement-speed modifier on
  * {@link com.moonlightc.limen.effect.ShockedMobEffect} roots the attribute; these handlers additionally zero
- * horizontal velocity, stop AI, cancel jumps, and absorb knockback. Flight-capable mobs retain normal gravity
- * so they fall while stunned. No pre-shock state is stored, so movement/AI resume naturally when the effect ends.
+ * horizontal velocity, force flight-capable mobs downward under normal gravity, stop AI, cancel jumps, and absorb
+ * knockback. No pre-shock state is stored, so movement/AI resume naturally when the effect ends.
  */
 @Mod.EventBusSubscriber(modid = Limen.MODID)
 public final class ShockedEffectEvents {
@@ -35,7 +35,10 @@ public final class ShockedEffectEvents {
         }
 
         Vec3 movement = entity.getDeltaMovement();
-        entity.setDeltaMovement(0.0D, Math.min(movement.y, 0.0D), 0.0D);
+        double verticalMovement = isFlightCapable(entity)
+                ? Math.min(movement.y, -0.08D)
+                : Math.min(movement.y, 0.0D);
+        entity.setDeltaMovement(0.0D, verticalMovement, 0.0D);
         entity.hurtMarked = true;
         if (isFlightCapable(entity)) {
             entity.setNoGravity(false);

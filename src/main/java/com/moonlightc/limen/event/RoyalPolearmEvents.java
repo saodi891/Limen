@@ -61,7 +61,7 @@ public final class RoyalPolearmEvents {
     private static final double CHARGE_DISMOUNT_SPEED = 7.5D / TICKS_PER_SECOND;
     private static final float CHARGE_KNOCKBACK_STRENGTH = 1.15F;
     private static final float STAB_DAMAGE = 9.0F;
-    private static final float POWERED_SHOCK_DAMAGE_THRESHOLD = 5.0F;
+    private static final float POWERED_SHOCK_DAMAGE_THRESHOLD = 7.0F;
     private static final int POWERED_SHOCK_TICKS = 3 * 20;
 
     private RoyalPolearmEvents() {

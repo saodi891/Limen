@@ -3,6 +3,9 @@ package com.moonlightc.limen.entity.projectile;
 import com.moonlightc.limen.api.tag.LimenEntityTypeTags;
 import com.moonlightc.limen.entity.monster.TowerGhostEntity;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,9 +32,14 @@ public class TowerGhostBlueFlameEntity extends Entity implements GeoEntity {
     private static final String TAG_OWNER = "Owner";
     private static final String TAG_LIFETIME = "Lifetime";
     private static final int LIFETIME_TICKS = 5 * 20;
+    private static final int DISAPPEAR_ANIMATION_TICKS = 20;
     private static final float FIRE_DAMAGE = 2.0F;
+    private static final EntityDataAccessor<Boolean> DISAPPEARING =
+            SynchedEntityData.defineId(TowerGhostBlueFlameEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation BURN =
             RawAnimation.begin().thenLoop("animation.soul_fire.burn");
+    private static final RawAnimation DIE =
+            RawAnimation.begin().thenPlay("animation.soul_fire.die");
 
     @Nullable
     private UUID ownerUUID;
@@ -53,6 +61,7 @@ public class TowerGhostBlueFlameEntity extends Entity implements GeoEntity {
 
     @Override
     protected void defineSynchedData() {
+        this.entityData.define(DISAPPEARING, false);
     }
 
     @Override
@@ -67,8 +76,14 @@ public class TowerGhostBlueFlameEntity extends Entity implements GeoEntity {
         }
         TowerGhostEntity owner = this.getOwner();
         if (owner == null || !owner.isAlive()) {
-            this.discard();
+            if (!this.entityData.get(DISAPPEARING)) {
+                this.entityData.set(DISAPPEARING, true);
+                this.lifetime = DISAPPEAR_ANIMATION_TICKS;
+            }
             return;
+        }
+        if (this.lifetime <= DISAPPEAR_ANIMATION_TICKS && !this.entityData.get(DISAPPEARING)) {
+            this.entityData.set(DISAPPEARING, true);
         }
         AABB area = new AABB(
                 this.getX() - 0.5D, this.getY(), this.getZ() - 0.5D,
@@ -134,7 +149,7 @@ public class TowerGhostBlueFlameEntity extends Entity implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "burn", 0,
-                state -> state.setAndContinue(BURN)));
+                state -> state.setAndContinue(this.entityData.get(DISAPPEARING) ? DIE : BURN)));
     }
 
     @Override

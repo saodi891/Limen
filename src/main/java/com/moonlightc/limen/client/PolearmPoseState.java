@@ -16,6 +16,8 @@ import java.util.WeakHashMap;
  */
 public final class PolearmPoseState {
     private static final Map<LivingEntity, Float> DEPLOY = new WeakHashMap<>();
+    private static final Map<LivingEntity, FirstPersonTransition> FIRST_PERSON_DEPLOY = new WeakHashMap<>();
+    private static final long FIRST_PERSON_TRANSITION_MILLIS = 200L;
 
     private PolearmPoseState() {
     }
@@ -31,5 +33,44 @@ public final class PolearmPoseState {
 
     public static void clearDeploy(LivingEntity entity) {
         DEPLOY.remove(entity);
+    }
+
+    /**
+     * Returns a smooth first-person deploy factor for the held polearm. The factor transitions between 0
+     * (vanilla item angle) and 1 (fully tilted) over 200 ms, including when the player stops using the item.
+     */
+    public static float getFirstPersonDeploy(LivingEntity entity, boolean bracing, long nowMillis) {
+        FirstPersonTransition transition = FIRST_PERSON_DEPLOY.get(entity);
+        if (transition == null) {
+            transition = new FirstPersonTransition(0.0F, false, nowMillis);
+            FIRST_PERSON_DEPLOY.put(entity, transition);
+        }
+
+        float current = transition.getValue(nowMillis);
+        if (transition.targetDeployed != bracing) {
+            transition.startValue = current;
+            transition.targetDeployed = bracing;
+            transition.startMillis = nowMillis;
+        }
+        return transition.getValue(nowMillis);
+    }
+
+    private static final class FirstPersonTransition {
+        private float startValue;
+        private boolean targetDeployed;
+        private long startMillis;
+
+        private FirstPersonTransition(float startValue, boolean targetDeployed, long startMillis) {
+            this.startValue = startValue;
+            this.targetDeployed = targetDeployed;
+            this.startMillis = startMillis;
+        }
+
+        private float getValue(long nowMillis) {
+            float progress = Math.min(1.0F,
+                    Math.max(0.0F, (float) (nowMillis - this.startMillis) / FIRST_PERSON_TRANSITION_MILLIS));
+            float eased = progress * progress * (3.0F - 2.0F * progress);
+            return net.minecraft.util.Mth.lerp(eased, this.startValue, this.targetDeployed ? 1.0F : 0.0F);
+        }
     }
 }

@@ -32,9 +32,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(ItemInHandLayer.class)
 public abstract class ItemInHandLayerMixin {
     /** Degrees of pitch (about the hand's X axis) applied at full deploy to stand the diagonal polearm forward. */
-    private static final float LIMEN_DEPLOY_PITCH = -45.0F;
+    private static final float LIMEN_DEPLOY_PITCH = -75.0F;
     /** Degrees of roll (about the hand's Z axis) applied at full deploy to true up the diagonal. Tune in-game. */
     private static final float LIMEN_DEPLOY_ROLL = 0.0F;
+    /**
+     * Blockbench pivot (8, 3, 7), converted to the coordinates used by ItemInHandRenderer immediately before
+     * it applies the model's third-person display transform. Both polearm models currently share this transform:
+     * translation [0, 1.25, 2.5] and scale 0.85. Model coordinates are 0..16 and are centered by ItemRenderer.
+     */
+    private static final float POLEARM_PIVOT_X = 0.0F;
+    private static final float POLEARM_PIVOT_Y = -0.1875F;
+    private static final float POLEARM_PIVOT_Z = 0.103125F;
 
     @Inject(
             method = "renderArmWithItem",
@@ -56,9 +64,11 @@ public abstract class ItemInHandLayerMixin {
         if (deploy <= 0.0F) {
             return;
         }
+        poseStack.translate(POLEARM_PIVOT_X, POLEARM_PIVOT_Y, POLEARM_PIVOT_Z);
         poseStack.mulPose(Axis.XP.rotationDegrees(deploy * LIMEN_DEPLOY_PITCH));
         if (LIMEN_DEPLOY_ROLL != 0.0F) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(deploy * LIMEN_DEPLOY_ROLL));
         }
+        poseStack.translate(-POLEARM_PIVOT_X, -POLEARM_PIVOT_Y, -POLEARM_PIVOT_Z);
     }
 }

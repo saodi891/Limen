@@ -19,6 +19,7 @@
     "CameraMixin",
     "ItemInHandLayerMixin",
     "ElectromagneticCrossbowHandRenderMixin",
+    "PolearmFirstPersonRenderMixin",
     "MechanicTrappedVillagerModelMixin",
     "PolearmArmPoseMixin",
     "PolearmBraceSlowdownMixin",

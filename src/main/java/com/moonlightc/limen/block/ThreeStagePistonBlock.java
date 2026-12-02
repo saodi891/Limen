@@ -37,11 +37,15 @@ import javax.annotation.Nullable;
 public class ThreeStagePistonBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final IntegerProperty STROKE = IntegerProperty.create("stroke", 0, 3);
+    public static final IntegerProperty SIGNAL_TIER = IntegerProperty.create("signal_tier", 0, 3);
     private static final int MAX_PUSHED_BLOCKS = 12;
 
     public ThreeStagePistonBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(STROKE, 0));
+        registerDefaultState(defaultBlockState()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(STROKE, 0)
+                .setValue(SIGNAL_TIER, 0));
     }
 
     @Override
@@ -61,7 +65,7 @@ public class ThreeStagePistonBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, STROKE);
+        builder.add(FACING, STROKE, SIGNAL_TIER);
     }
 
     @Override
@@ -103,6 +107,10 @@ public class ThreeStagePistonBlock extends BaseEntityBlock {
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         int wantedStroke = strokeForSignal(getReceivedSignal(level, pos, state.getValue(FACING)));
+        if (state.getValue(SIGNAL_TIER) != wantedStroke) {
+            state = state.setValue(SIGNAL_TIER, wantedStroke);
+            level.setBlock(pos, state, 3);
+        }
         if (level.getBlockEntity(pos) instanceof ThreeStagePistonBlockEntity piston) {
             piston.setTargetStroke(wantedStroke);
         }
@@ -185,7 +193,8 @@ public class ThreeStagePistonBlock extends BaseEntityBlock {
         for (int distance = 1; distance < stroke; distance++) {
             level.setBlock(pistonPos.relative(facing, distance),
                     com.moonlightc.limen.registry.ModBlocks.THREE_STAGE_PISTON_ARM.get().defaultBlockState()
-                            .setValue(ThreeStagePistonPartBlock.FACING, facing), 3);
+                            .setValue(ThreeStagePistonPartBlock.FACING, facing)
+                            .setValue(ThreeStagePistonArmBlock.SHORT, false), 3);
         }
         level.setBlock(pistonPos.relative(facing, stroke),
                 com.moonlightc.limen.registry.ModBlocks.THREE_STAGE_PISTON_HEAD.get().defaultBlockState()

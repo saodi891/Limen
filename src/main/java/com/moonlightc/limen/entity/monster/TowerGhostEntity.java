@@ -81,6 +81,7 @@ public class TowerGhostEntity extends Monster implements GeoEntity {
     private static final double TELEPORT_NEAR_RANGE = 4.0D;
     private static final double LOW_HEALTH_TELEPORT_NEAR_RANGE = 6.0D;
     private static final double TELEPORT_MIN_TARGET_DISTANCE = 10.0D;
+    private static final double TELEPORT_MAX_TARGET_DISTANCE = TARGET_RANGE - 1.0D;
 
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
     private int teleportCooldownTicks;
@@ -343,8 +344,9 @@ public class TowerGhostEntity extends Monster implements GeoEntity {
             }
             double destinationX = candidate.getX() + 0.5D;
             double destinationZ = candidate.getZ() + 0.5D;
-            if (target.distanceToSqr(destinationX, candidate.getY(), destinationZ)
-                    <= TELEPORT_MIN_TARGET_DISTANCE * TELEPORT_MIN_TARGET_DISTANCE) {
+            double targetDistanceSqr = target.distanceToSqr(destinationX, candidate.getY(), destinationZ);
+            if (targetDistanceSqr <= TELEPORT_MIN_TARGET_DISTANCE * TELEPORT_MIN_TARGET_DISTANCE
+                    || targetDistanceSqr >= TELEPORT_MAX_TARGET_DISTANCE * TELEPORT_MAX_TARGET_DISTANCE) {
                 continue;
             }
 
@@ -352,6 +354,7 @@ public class TowerGhostEntity extends Monster implements GeoEntity {
             this.teleportInDelayTicks = TELEPORT_IN_DELAY_TICKS;
             this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);
             this.teleportTo(destinationX, candidate.getY(), destinationZ);
+            this.setTarget(target);
             this.setDeltaMovement(Vec3.ZERO);
             this.hasImpulse = true;
             this.playSound(SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.0F);

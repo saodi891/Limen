@@ -40,7 +40,7 @@ public class PoweredExoskeletonItem extends ArmorItem implements GeoItem {
     private static final ArmorMaterial MATERIAL = new ArmorMaterial() {
         @Override
         public int getDurabilityForType(ArmorItem.Type type) {
-            return 40;
+            return 600;
         }
 
         @Override

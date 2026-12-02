@@ -174,7 +174,7 @@ public final class EniacEntity extends Monster implements GeoEntity {
     // polearm charge-style (speed-scaled) damage on contact, then charges THROUGH and decelerates instead of
     // stopping. A shield-blocked strike is the only thing that halts it, to break the shield with an axe.
     private static final int SKILL_C_COOLDOWN_TICKS = 30 * 20;
-    private static final int SKILL_SHARED_COOLDOWN_TICKS = 12 * 20;
+    private static final int SKILL_SHARED_COOLDOWN_TICKS = 6 * 20;
     private static final int SKILL_E_COOLDOWN_TICKS = 12 * 20;
     private static final int LEADER_EFFECT_MAX_DURATION_TICKS = 10 * 20;
     private static final int LEADER_EFFECT_IMMUNITY_TICKS = 30 * 20;
@@ -2181,7 +2181,7 @@ public final class EniacEntity extends Monster implements GeoEntity {
         private static final int COUNTERATTACK_COUNT = 5;
         private static final int COUNTERATTACK_INTERVAL_TICKS = 2;
         private static final float COUNTERATTACK_DAMAGE = 9.0F;
-        private static final double COUNTERATTACK_RADIUS = 2.0D;
+        private static final double COUNTERATTACK_RADIUS = 2.5D;
 
         private final EniacEntity eniac;
         private LivingEntity target;
